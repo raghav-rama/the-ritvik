@@ -10,6 +10,7 @@
 			<div class="footer__intro">
 				<p class="footer__brand">{site.brand.name}</p>
 				<p class="footer__tagline">{site.brand.tagline}</p>
+				<p class="footer__tagline">{site.brand.businessIdentity}</p>
 				<ButtonLink href={site.contact.bookingUrl} size="sm">Book a call</ButtonLink>
 			</div>
 

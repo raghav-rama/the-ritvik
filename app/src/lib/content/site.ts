@@ -70,7 +70,9 @@ export const site = {
 	brand: {
 		name: 'Ritvik Singh',
 		role: 'Full-stack & AI engineer',
-		tagline: 'Production AI and full-stack engineering for agencies and product teams.'
+		tagline: 'Production AI and full-stack engineering for agencies and product teams.',
+		businessIdentity:
+			'theritvik.in is a sole proprietorship operated by Ritvik Singh in Bengaluru, Karnataka, India.'
 	},
 	siteUrl,
 	ogImage: `${siteUrl}/banner.png`,

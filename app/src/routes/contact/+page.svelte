@@ -36,13 +36,7 @@
 		{/each}
 	</div>
 
-	<div class="ps-container">
-		<h2 class="ps-container__title">P.S. Some embarrassing facts about me:</h2>
-		<ul class="ps-container__facts">
-			<li>My reddit karma is sub zero 😭</li>
-			<li>I don't have an instagram account 🤷‍♂️</li>
-		</ul>
-	</div>
+	<p class="contact__business">{site.brand.businessIdentity}</p>
 </section>
 
 <svelte:head>
@@ -115,25 +109,8 @@
 		gap: 0.5rem;
 	}
 
-	.ps-container {
-		display: flex;
-		flex-direction: column;
-		margin-top: var(--space-6);
-	}
-
-	.ps-container__title {
-		margin-bottom: 0;
-		font-size: var(--font-size-3);
-	}
-
-	.ps-container__facts {
-		display: flex;
-		flex-direction: column;
-		gap: 0.125rem;
-	}
-
-	.ps-container__facts li {
-		margin: 0;
-		list-style-position: unset;
+	.contact__business {
+		margin: var(--space-6) 0 0;
+		color: var(--gray-700);
 	}
 </style>
