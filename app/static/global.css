@@ -10,9 +10,9 @@
 	--space-8: 136px;
 	--space-9: 220px;
 
-	--font-family-sans: Inter;
+	--font-family-sans: 'Geist';
 	--font-family-serif: PT Serif;
-	--font-family-mono: IBM Plex Mono;
+	--font-family-mono: 'Geist Mono';
 
 	--font-size-0: 12px;
 	--font-size-1: 14px;
@@ -45,6 +45,7 @@
 	--gray-100: #f4f5f7;
 	--gray-200: #ced2d9;
 	--gray-600: #6e7683;
+	--gray-700: #3a3f47;
 	--blue-600: #1e61cd;
 	--magenta-100: #f9d7eb;
 	--orange-100: #ffd9b3;
@@ -72,10 +73,20 @@
 
 	--max-width-0: 320px;
 	--max-width-1: 768px;
+	--max-width-2: 1040px;
+
+	--gutter: clamp(20px, 4vw, 40px);
+	--header-height: 64px;
+
+	/* Accent: fill for buttons/highlights, ink for accent text on white (WCAG AA). */
+	--accent: var(--primary-500);
+	--accent-ink: #c2410c;
+	--surface-warm: var(--yellow-100);
 }
 
 html {
 	background-color: var(--white);
+	scroll-padding-top: calc(var(--header-height) + var(--space-4));
 	font-family: var(--font-family-sans), var(--font-family-serif), sans-serif;
 	-webkit-text-size-adjust: 100%;
 	-moz-text-size-adjust: 100%;
@@ -84,4 +95,25 @@ html {
 
 body {
 	margin: 0;
+}
+
+/* Shared page-width wrapper used by the header, main content and footer. */
+.site-container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: var(--max-width-2);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }

@@ -1,4 +1,5 @@
 import { client } from '$lib/sanity/client';
+import { absoluteUrl, blogPath, contactPath, postPath } from '$lib/urls';
 import type { RequestHandler } from '@sveltejs/kit';
 
 interface Post {
@@ -6,21 +7,14 @@ interface Post {
 	_updatedAt: string;
 }
 
-const WEBSITE_URL = 'https://www.theritvik.in';
-
 const staticPages = [
-	{
-		url: '/',
-		priority: 1.0
-	},
-	{
-		url: '/contact',
-		priority: 0.8
-	}
+	{ url: '/', priority: 1.0 },
+	{ url: blogPath, priority: 0.9 },
+	{ url: contactPath, priority: 0.8 }
 ];
 
 export const GET: RequestHandler = async () => {
-	const posts = await client.fetch(`*[_type == "post"] {
+	const posts: Post[] = await client.fetch(`*[_type == "post" && defined(slug.current)] {
     slug,
     _updatedAt
   }`);
@@ -34,7 +28,7 @@ export const GET: RequestHandler = async () => {
 		.map(
 			(page) => `
   <url>
-    <loc>${WEBSITE_URL}${page.url}</loc>
+    <loc>${absoluteUrl(page.url)}</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
     <priority>${page.priority.toFixed(2)}</priority>
   </url>`
@@ -42,9 +36,9 @@ export const GET: RequestHandler = async () => {
 		.join('')}
   ${posts
 		.map(
-			(post: Post) => `
+			(post) => `
   <url>
-    <loc>${WEBSITE_URL}/post/${post.slug.current}</loc>
+    <loc>${absoluteUrl(postPath(post.slug.current))}</loc>
     <lastmod>${new Date(post._updatedAt).toISOString()}</lastmod>
     <priority>0.80</priority>
   </url>`
