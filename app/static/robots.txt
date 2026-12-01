@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Allow: /post/
+Allow: /blog/
 Allow: /contact/
 Disallow: /preview/
 Disallow: /api/

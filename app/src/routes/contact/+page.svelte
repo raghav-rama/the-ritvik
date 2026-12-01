@@ -1,126 +1,43 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import ContactCard from '@/components/ContactCard.svelte';
-	import { onMount } from 'svelte';
+	import ButtonLink from '@/components/ButtonLink.svelte';
+	import { site } from '$lib/content/site';
+	import { absoluteUrl, contactPath } from '$lib/urls';
+	import { jsonLdScript, personSchema } from '$lib/seo';
 
-	export let data: PageData;
+	const { data }: PageProps = $props();
+	const metadata = $derived(data.metadata);
+	const url = absoluteUrl(contactPath);
+	const copy = site.contactPage;
 
-	const contactCards = [
-		{ href: 'https://github.com/raghav-rama', icon: 'line-md:github-loop', title: 'GitHub' },
-		{
-			href: 'https://www.linkedin.com/in/ritviksingh258',
-			icon: 'line-md:linkedin',
-			title: 'LinkedIn'
-		},
-		{
-			href: 'https://twitter.com/Raghav__Rama',
-			icon: 'line-md:twitter-x',
-			title: 'X (formerly Twitter)'
-		},
-		{ href: 'https://t.me/TheRitvikS', icon: 'line-md:telegram', title: 'Telegram' },
-		{ href: 'https://www.youtube.com/@hackerboy5328', icon: 'line-md:youtube', title: 'YouTube' },
-		{ href: 'mailto:hi@theritvik.in', icon: 'line-md:email', title: 'Email' }
+	const cards = [
+		...site.socials.map(({ href, icon, label }) => ({ href, icon, title: label })),
+		{ href: `mailto:${site.contact.email}`, icon: 'line-md:email', title: 'Email' }
 	];
-
-	$: ({ metadata } = data);
-
-	let canvas: HTMLCanvasElement;
-	let ctx: CanvasRenderingContext2D;
-	let particles: Particle[] = [];
-
-	class Particle {
-		x: number;
-		y: number;
-		size: number;
-		speedX: number;
-		speedY: number;
-
-		constructor(x: number, y: number) {
-			this.x = x;
-			this.y = y;
-			this.size = Math.random() * 3;
-			this.speedX = Math.random() * 2 - 1;
-			this.speedY = Math.random() * 2 - 1;
-		}
-
-		update() {
-			this.x += this.speedX;
-			this.y += this.speedY;
-
-			if (this.x > window.innerWidth || this.x < 0) this.speedX *= -1;
-			if (this.y > window.innerHeight || this.y < 0) this.speedY *= -1;
-		}
-
-		draw() {
-			if (!ctx) return;
-			ctx.fillStyle = 'rgba(255, 136, 0, 0.5)';
-			ctx.beginPath();
-			ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-			ctx.fill();
-		}
-	}
-
-	function createParticles() {
-		for (let i = 0; i < 50; i++) {
-			particles.push(
-				new Particle(Math.random() * window.innerWidth, Math.random() * window.innerHeight)
-			);
-		}
-	}
-
-	function animate() {
-		if (!ctx || !canvas) return;
-		ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-		particles.forEach((particle) => {
-			particle.update();
-			particle.draw();
-		});
-
-		requestAnimationFrame(animate);
-	}
-
-	onMount(() => {
-		if (!canvas) return;
-		ctx = canvas.getContext('2d')!;
-
-		const resizeCanvas = () => {
-			canvas.width = window.innerWidth;
-			canvas.height = window.innerHeight;
-		};
-
-		window.addEventListener('resize', resizeCanvas);
-		resizeCanvas();
-
-		createParticles();
-		animate();
-
-		return () => {
-			window.removeEventListener('resize', resizeCanvas);
-		};
-	});
 </script>
 
-<canvas
-	bind:this={canvas}
-	style="position: fixed; top: 0; left: 0; z-index: -1; background: transparent;"
-></canvas>
+<section class="contact" aria-labelledby="contact-title">
+	<p class="contact__eyebrow">{copy.eyebrow}</p>
+	<h1 id="contact-title" class="contact__title">{copy.title}</h1>
+	<p class="contact__lede">{copy.lede}</p>
 
-<section>
-	<h1>Can't resist the urge to contact me? Haha, I'm flattered!</h1>
-	<p>
-		You can find me on the following platforms. Feel free to reach out to me. I'm always open to
-		discussions and collaborations.
-	</p>
+	<div class="contact__actions">
+		<ButtonLink href={site.contact.bookingUrl}>Book a 30-min call</ButtonLink>
+		<ButtonLink href="mailto:{site.contact.email}" variant="secondary">
+			Email {site.contact.email}
+		</ButtonLink>
+	</div>
 
+	<h2 class="contact__subtitle">{copy.elsewhere}</h2>
 	<div class="cards-container">
-		{#each contactCards as card}
+		{#each cards as card (card.href)}
 			<ContactCard {...card} />
 		{/each}
 	</div>
 
 	<div class="ps-container">
-		<h2 class="ps-container__title">P.S. Some embarrasing facts about me:</h2>
+		<h2 class="ps-container__title">P.S. Some embarrassing facts about me:</h2>
 		<ul class="ps-container__facts">
 			<li>My reddit karma is sub zero 😭</li>
 			<li>I don't have an instagram account 🤷‍♂️</li>
@@ -131,10 +48,11 @@
 <svelte:head>
 	<title>{metadata.title}</title>
 	<meta name="description" content={metadata.description} />
+	<link rel="canonical" href={url} />
 	<meta property="og:image" content={metadata.image} />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://www.theritvik.in/contact" />
-	<meta property="og:site_name" content="The Ritvik Blog" />
+	<meta property="og:url" content={url} />
+	<meta property="og:site_name" content={site.brand.name} />
 	<meta property="og:title" content={metadata.title} />
 	<meta property="og:description" content={metadata.description} />
 
@@ -144,50 +62,76 @@
 	<meta name="twitter:description" content={metadata.description} />
 	<meta name="twitter:image" content={metadata.image} />
 
-	<!-- Social Profile Schema -->
-	{@html `
-	<script type="application/ld+json">
-		{
-			"@context": "https://schema.org",
-			"@type": "Person",
-			"name": "Ritvik Singh",
-			"url": "https://www.theritvik.in",
-			"sameAs": [
-				"https://github.com/raghav-rama",
-				"https://www.linkedin.com/in/ritviksingh258",
-				"https://twitter.com/Raghav__Rama",
-				"https://t.me/TheRitvikS",
-				"https://www.youtube.com/@hackerboy5328"
-			]
-		}
-	</script>
-	`}
+	{@html jsonLdScript({ '@type': 'ContactPage', url, about: personSchema() })}
 </svelte:head>
 
 <style>
-	section {
+	.contact {
+		max-width: var(--max-width-1);
 		margin: 0 auto;
-		padding: 0 0.5rem;
-		position: relative;
-		z-index: 1;
+		padding: var(--space-6) 0 0;
 	}
+
+	.contact__eyebrow {
+		margin: 0 0 var(--space-3);
+		font-family: var(--font-family-mono), monospace;
+		font-size: var(--font-size-0);
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--accent-ink);
+	}
+
+	.contact__title {
+		margin: 0 0 var(--space-4);
+		font-size: clamp(2rem, 5vw, 3rem);
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+		font-weight: 800;
+	}
+
+	.contact__lede {
+		margin: 0 0 var(--space-5);
+		font-size: var(--font-size-3);
+		line-height: 1.6;
+		color: var(--gray-700);
+	}
+
+	.contact__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-bottom: var(--space-6);
+	}
+
+	.contact__subtitle {
+		margin: 0 0 var(--space-3);
+		font-size: var(--font-size-4);
+	}
+
 	.cards-container {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
 	}
+
 	.ps-container {
 		display: flex;
 		flex-direction: column;
+		margin-top: var(--space-6);
 	}
+
 	.ps-container__title {
-		margin-bottom: 0rem;
+		margin-bottom: 0;
+		font-size: var(--font-size-3);
 	}
+
 	.ps-container__facts {
 		display: flex;
 		flex-direction: column;
 		gap: 0.125rem;
 	}
+
 	.ps-container__facts li {
 		margin: 0;
 		list-style-position: unset;

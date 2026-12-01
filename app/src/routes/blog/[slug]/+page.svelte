@@ -6,42 +6,31 @@
 	import SanityImage from '@/components/SanityImage.svelte';
 	import NormalTextSanity from '@/components/NormalTextSanity.svelte';
 	import type { Post } from '@/lib/sanity/queries';
+	import { absoluteUrl, blogPath, postPath } from '$lib/urls';
+	import { jsonLdScript, personSchema } from '$lib/seo';
+	import { site } from '$lib/content/site';
 
 	const { data }: PageProps = $props();
 	const post: Post = $derived(data.options.initial.data ?? null);
 	const formattedExcerpt = $derived(post?.excerpt?.substring(0, 160) ?? '');
-	const articleUrl = $derived(
-		post ? `https://www.theritvik.in/post/${post.slug.current}` : 'https://www.theritvik.in'
-	);
+	const articleUrl = $derived(absoluteUrl(post ? postPath(post.slug.current) : blogPath));
 	const postImageUrl = $derived(post?.mainImage ? urlFor(post.mainImage).url() : '');
 	const pageTitle = $derived(post ? `${post.title} | The Ritvik Blog` : 'The Ritvik Blog');
 	const jsonLd = $derived(
 		post
-			? JSON.stringify({
-					'@context': 'https://schema.org',
+			? jsonLdScript({
 					'@type': 'BlogPosting',
 					headline: post.title,
 					image: postImageUrl,
 					datePublished: post._createdAt,
 					dateModified: post._updatedAt,
-					author: {
-						'@type': 'Person',
-						name: 'Ritvik Singh',
-						url: 'https://www.theritvik.in',
-						sameAs: [
-							'https://github.com/raghav-rama',
-							'https://www.linkedin.com/in/ritviksingh258',
-							'https://twitter.com/Raghav__Rama',
-							'https://t.me/TheRitvikS',
-							'https://www.youtube.com/@hackerboy5328'
-						]
-					},
+					author: personSchema(),
 					publisher: {
 						'@type': 'Organization',
 						name: 'The Ritvik Blog',
 						logo: {
 							'@type': 'ImageObject',
-							url: 'https://www.theritvik.in/banner.png'
+							url: site.ogImage
 						}
 					},
 					description: formattedExcerpt,
@@ -74,24 +63,22 @@
 		<!-- Schema.org -->
 		<meta property="article:published_time" content={post._createdAt} />
 		<meta property="article:modified_time" content={post._updatedAt} />
-		<meta property="article:author" content="Ritvik Singh" />
+		<meta property="article:author" content={site.brand.name} />
 
 		<!-- Twitter -->
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={post.title} />
 		<meta name="twitter:description" content={formattedExcerpt} />
 		<meta name="twitter:image" content={postImageUrl} />
-		<meta name="twitter:creator" content="@Raghav__Rama" />
-		<meta name="twitter:site" content="@Raghav__Rama" />
+		<meta name="twitter:creator" content={site.twitterHandle} />
+		<meta name="twitter:site" content={site.twitterHandle} />
 
-		<meta name="author" content="Ritvik Singh" />
+		<meta name="author" content={site.brand.name} />
 
 		<meta name="theme-color" content="#FF0000" />
 
 		{#if jsonLd}
-			<script type="application/ld+json">
-				{jsonLd}
-			</script>
+			{@html jsonLd}
 		{/if}
 	{/if}
 </svelte:head>
@@ -138,7 +125,12 @@
 <style>
 	.post {
 		width: 100%;
-		margin: var(--space-1) 0 var(--space-4);
+		max-width: var(--max-width-1);
+		margin: var(--space-4) auto;
+	}
+
+	.post .post__cover {
+		max-width: 100%;
 	}
 
 	.post .post__cover,

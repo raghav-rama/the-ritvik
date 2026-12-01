@@ -2,12 +2,13 @@
 	import { formatDate } from '$lib/utils';
 	import { urlFor } from '$lib/sanity/image';
 	import type { Post } from '$lib/sanity/queries';
+	import { postPath } from '$lib/urls';
 
 	let { post, loading = 'lazy' }: { post: Post; loading?: 'eager' | 'lazy' } = $props();
 	const titleId = $props.id();
 </script>
 
-<a class="card" href={`/post/${post.slug.current}`} aria-labelledby={titleId}>
+<a class="card" href={postPath(post.slug.current)} aria-labelledby={titleId}>
 	{#if post.mainImage}
 		<img
 			class="card__cover"

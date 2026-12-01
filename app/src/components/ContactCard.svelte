@@ -1,9 +1,7 @@
 <script lang="ts">
-	export let href: string;
-	export let icon: string;
-	export let title: string;
-
 	import Icon from '@iconify/svelte';
+
+	let { href, icon, title }: { href: string; icon: string; title: string } = $props();
 </script>
 
 <a {href} target="_blank" rel="noopener noreferrer">
@@ -18,6 +16,10 @@
 </a>
 
 <style>
+	a {
+		color: var(--black);
+		text-decoration: none;
+	}
 	.container {
 		display: flex;
 		justify-content: center;
@@ -26,16 +28,11 @@
 		transition: transform 0.1s ease-in-out;
 		display: flex;
 		align-items: center;
-		border: 3px solid var(--black);
-		border-radius: 0.5rem;
-		padding: 0.5rem;
+		border: 2px solid var(--black);
+		border-radius: var(--radius-md);
+		padding: 0.5rem 0.75rem;
 		width: 100%;
-		background: rgb(255, 130, 0);
-		background: radial-gradient(
-			circle,
-			rgba(255, 130, 0, 0.267927239255077) 0%,
-			rgba(255, 207, 0, 0.48361351376488093) 100%
-		);
+		background: var(--surface-warm);
 	}
 	.container__contact-card:hover {
 		transform: scale(1.02);
@@ -49,15 +46,7 @@
 	span {
 		flex: 1;
 		text-align: center;
-		font-size: var(--font-size-4);
-	}
-
-	@media (min-width: 768px) {
-		.container__contact-card__icon {
-			font-size: var(--font-size-7);
-		}
-		span {
-			font-size: var(--font-size-5);
-		}
+		font-size: var(--font-size-3);
+		font-weight: 700;
 	}
 </style>
